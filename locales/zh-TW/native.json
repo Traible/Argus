@@ -129,6 +129,7 @@
       "bothIncomplete": "特殊權限服務與本機查詢均未完成：{error}",
       "unavailable": "查詢暫時不可用",
       "serviceOutdated": "特殊權限服務未提供控制代碼查詢，請更新服務；以下為本機查詢結果",
+      "serviceRestricted": "特殊權限服務已限制為感應器，不執行控制代碼查詢；以下為本機查詢結果，可在設定中解除限制以檢查更多系統處理程序",
       "serviceUnavailable": "特殊權限服務無法使用，以下為本機查詢結果：{error}"
     }
   },

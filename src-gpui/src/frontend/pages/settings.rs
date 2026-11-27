@@ -1270,6 +1270,9 @@ impl Desktop {
             _ => None,
         };
         let sensors_only = text(&status, "scope") == "sensors";
+        // A service of another protocol may not read the scope at all: what
+        // it does is unknown until it is updated, so it is not offered.
+        let rescopable = !boolean(&status, "incompatible");
         let note = label(match state_name {
             "broken" if repair.is_some() => "settings.privilege.broken.repair",
             "broken" => "settings.privilege.broken.remove",
@@ -1362,6 +1365,8 @@ impl Desktop {
                         "update",
                         cx,
                     ));
+                }
+                if boolean(&status, "authorized") && rescopable {
                     controls.push(if sensors_only {
                         action(
                             self,

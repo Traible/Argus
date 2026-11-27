@@ -525,10 +525,17 @@ fn inspect() -> Result<ServiceStatus> {
     let mut status = describe(health, &s, &security::current_sid()?, |pid| {
         crate::pipe::request(crate::PIPE_NAME, pid, crate::Operation::Ping)
     });
-    if status.version.is_none() {
+    note_recorded_scope(&mut status, recorded);
+    Ok(status)
+}
+
+/// Without a Ping's answer, the record says what the service reads when it
+/// starts. A service of another protocol may predate scopes, whatever the
+/// record says: it is not shown as limited.
+fn note_recorded_scope(status: &mut ServiceStatus, recorded: crate::Scope) {
+    if status.version.is_none() && !status.incompatible {
         status.scope = recorded;
     }
-    Ok(status)
 }
 
 /// The status of a registered service of ours for `account`, from what
@@ -2317,6 +2324,29 @@ mod tests {
         world.files.insert("new.exe".into(), "new");
         world.point(Path::new("new.exe")).unwrap();
         world.remove(Path::new("old.exe")).unwrap();
+    }
+
+    #[test]
+    fn the_scope_shown_is_the_running_service_s_else_the_record_s() {
+        let sensors = crate::Scope::Sensors;
+        // A running service answered: its word stands.
+        let mut answered = pinged(Ok(crate::Reply::Pong {
+            version: "0.6.0".into(),
+            protocol: crate::PROTOCOL,
+            diagnostics: None,
+            sensor_driver_version: None,
+            scope: crate::Scope::Full,
+        }));
+        note_recorded_scope(&mut answered, sensors);
+        assert_eq!(answered.scope, crate::Scope::Full);
+        // Stopped: what it reads when it starts.
+        let mut stopped = ServiceStatus::new("stopped");
+        note_recorded_scope(&mut stopped, sensors);
+        assert_eq!(stopped.scope, sensors);
+        // Another protocol may ignore the record: never shown as limited.
+        let mut outdated = pinged(Err(INCOMPATIBLE));
+        note_recorded_scope(&mut outdated, sensors);
+        assert_eq!(outdated.scope, crate::Scope::Full);
     }
 
     #[test]

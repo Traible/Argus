@@ -129,6 +129,7 @@
       "bothIncomplete": "特权服务与本地查询均未完成：{error}",
       "unavailable": "查询暂不可用",
       "serviceOutdated": "特权服务未提供句柄查询，请更新服务；以下为本地查询结果",
+      "serviceRestricted": "特权服务已限制为传感器，不执行句柄查询；以下为本地查询结果，可在设置中解除限制以检查更多系统进程",
       "serviceUnavailable": "特权服务不可用，以下为本地查询结果：{error}"
     }
   },

@@ -133,6 +133,7 @@
       "bothIncomplete": "Ni el servicio privilegiado ni la búsqueda local se completaron: {error}",
       "unavailable": "La búsqueda no está disponible temporalmente",
       "serviceOutdated": "El servicio privilegiado no admite búsquedas de identificadores, así que actualice el servicio; se muestran los resultados de la búsqueda local.",
+      "serviceRestricted": "El servicio privilegiado está limitado a los sensores y no busca identificadores; se muestran los resultados de la búsqueda local. Quite la limitación en Configuración para comprobar más procesos del sistema.",
       "serviceUnavailable": "El servicio privilegiado no está disponible, por lo que se muestran los resultados de la búsqueda local: {error}"
     }
   },

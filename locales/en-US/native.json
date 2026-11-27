@@ -132,6 +132,7 @@
       "bothIncomplete": "Neither the privileged service nor the local search completed: {error}",
       "unavailable": "Search is temporarily unavailable",
       "serviceOutdated": "The privileged service doesn't support handle searches, so update the service; local search results are shown",
+      "serviceRestricted": "The privileged service is limited to sensors and doesn't search handles; local search results are shown. Lift the limit in Settings to check more system processes",
       "serviceUnavailable": "The privileged service is unavailable, so local search results are shown: {error}"
     }
   },

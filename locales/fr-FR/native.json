@@ -133,6 +133,7 @@
       "bothIncomplete": "Ni le service privilégié ni la recherche locale n’ont abouti : {error}",
       "unavailable": "La recherche est temporairement indisponible",
       "serviceOutdated": "Le service privilégié ne prend pas en charge les recherches de handles, alors mettez à jour le service ; les résultats de la recherche locale sont affichés",
+      "serviceRestricted": "Le service privilégié est limité aux capteurs et n’effectue pas de recherche de handles ; les résultats de la recherche locale sont affichés. Levez la limitation dans les paramètres pour vérifier davantage de processus système",
       "serviceUnavailable": "Le service privilégié n’est pas disponible, les résultats de la recherche locale sont donc affichés : {error}"
     }
   },

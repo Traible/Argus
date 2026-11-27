@@ -144,8 +144,9 @@ pub fn find_handle_lockers(paths: Vec<String>) -> argus_core::handles::HandleRep
             .transpose()
         });
     let fallback = match service {
-        // A service limited to readings does not scan: as without one.
-        Ok(Some(Reply::Restricted)) => Fallback::NoService,
+        // A service limited to readings does not scan. The note says so,
+        // rather than the hint to enable a service that is already enabled.
+        Ok(Some(Reply::Restricted)) => Fallback::Note(tr!("service.handles.serviceRestricted")),
         Ok(Some(Reply::Handles(mut report))) if report.summary.available => {
             report.summary.via_service = true;
             return report;

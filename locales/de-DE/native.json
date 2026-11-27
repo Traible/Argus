@@ -132,6 +132,7 @@
       "bothIncomplete": "Weder der privilegierte Dienst noch die lokale Suche wurde abgeschlossen: {error}",
       "unavailable": "Die Suche ist vorübergehend nicht verfügbar",
       "serviceOutdated": "Der privilegierte Dienst unterstützt keine Handle-Suchen. Aktualisieren Sie daher den Dienst. Lokale Suchergebnisse werden angezeigt",
+      "serviceRestricted": "Der privilegierte Dienst ist auf Sensoren beschränkt und führt keine Handle-Suchen aus. Lokale Suchergebnisse werden angezeigt. Heben Sie die Einschränkung in den Einstellungen auf, um mehr Systemprozesse zu prüfen",
       "serviceUnavailable": "Der privilegierte Dienst ist nicht verfügbar, daher werden lokale Suchergebnisse angezeigt: {error}"
     }
   },
