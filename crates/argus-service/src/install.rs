@@ -47,7 +47,7 @@ const STAGED: &str = "argus-service.new.exe";
 /// Where the SCM keeps its database.
 const SERVICES_KEY: &str = r"SYSTEM\CurrentControlSet\Services";
 /// What `manage` and the elevated helper accept.
-const ACTIONS: [&str; 5] = ["install", "update", "start", "uninstall", "repair"];
+const ACTIONS: [&str; 6] = ["install", "update", "start", "uninstall", "repair", "scope"];
 
 #[derive(Default)]
 struct StoppedFailure(Option<(u32, u32)>);
@@ -112,6 +112,9 @@ pub struct ServiceStatus {
     /// confirmed as an installation is. None when the record names another
     /// account: only removing is left.
     pub repair: Option<&'static str>,
+    /// What the service does for its account: what the running service
+    /// reports, else what its folder records.
+    pub scope: crate::Scope,
     /// The authorization record was read and names another account.
     #[serde(skip)]
     pub(crate) other_owner: bool,
@@ -129,6 +132,7 @@ impl ServiceStatus {
             incompatible: false,
             damage: None,
             repair: None,
+            scope: crate::Scope::Full,
             other_owner: false,
             error_code: None,
         }
@@ -514,10 +518,17 @@ fn inspect() -> Result<ServiceStatus> {
             ),
         );
     }
+    let recorded = matches!(health, Health::Whole(_))
+        .then(|| crate::scope::read(&dir, &security::protect_present))
+        .unwrap_or_default();
     let s = query(&service)?;
-    Ok(describe(health, &s, &security::current_sid()?, |pid| {
+    let mut status = describe(health, &s, &security::current_sid()?, |pid| {
         crate::pipe::request(crate::PIPE_NAME, pid, crate::Operation::Ping)
-    }))
+    });
+    if status.version.is_none() {
+        status.scope = recorded;
+    }
+    Ok(status)
 }
 
 /// The status of a registered service of ours for `account`, from what
@@ -586,8 +597,9 @@ fn broken(finding: Finding, account: &str) -> ServiceStatus {
 /// Records what a Ping of the running service of this account answered.
 fn note_ping(status: &mut ServiceStatus, ping: Result<crate::Reply>) {
     let code = match ping {
-        Ok(crate::Reply::Pong { version, .. }) => {
+        Ok(crate::Reply::Pong { version, scope, .. }) => {
             status.version = Some(version);
+            status.scope = scope;
             return;
         }
         // Only a service of another protocol answers a Ping otherwise.
@@ -1037,7 +1049,7 @@ impl Steps for Machine<'_> {
 }
 
 /// Deletes a file of the pinned service folder; one already gone is fine.
-fn remove_file(path: &Path) -> Result<()> {
+pub(crate) fn remove_file(path: &Path) -> Result<()> {
     match fs::remove_file(path) {
         Err(error) if error.kind() != std::io::ErrorKind::NotFound => {
             argus_core::diagnostics::file_failure("service file removal", path, &error);
@@ -1213,8 +1225,17 @@ fn unregister(system: &mut impl Steps) -> Result<bool> {
     Ok(system.flush().is_ok())
 }
 
-pub(crate) fn run_helper(action: &str, sid: &str) -> Result<()> {
+/// `scope` names the scope an installation, a repair or a rescoping
+/// records. An installation without one records the full scope; a repair
+/// without one, and every other action, keeps the record as it is.
+pub(crate) fn run_helper(action: &str, sid: &str, scope: Option<&str>) -> Result<()> {
     if !ACTIONS.contains(&action) {
+        return Err(87);
+    }
+    let scope = scope
+        .map(|text| crate::Scope::parse(text).ok_or(87u32))
+        .transpose()?;
+    if action == "scope" && scope.is_none() {
         return Err(87);
     }
     // Uninstalling authorizes nobody, and an uninstaller may run as SYSTEM
@@ -1284,6 +1305,8 @@ pub(crate) fn run_helper(action: &str, sid: &str) -> Result<()> {
         };
     let result = if action == "start" {
         machine.start()
+    } else if action == "scope" {
+        rescope(&mut machine, &dir, scope.unwrap_or_default())
     } else {
         if reauthorize {
             // As before a removal: the replacement was enabled for the
@@ -1301,11 +1324,31 @@ pub(crate) fn run_helper(action: &str, sid: &str) -> Result<()> {
                 restore_task_manager(&dir)?;
             }
         }
+        // Recorded before the service can start: a new installation never
+        // runs with more than it was given.
+        match (action, scope) {
+            ("install", scope) => crate::scope::write(&dir, scope.unwrap_or_default())?,
+            ("repair", Some(scope)) => crate::scope::write(&dir, scope)?,
+            _ => {}
+        }
         install_or_update(&mut machine, sid)
     };
     drop(lock);
     drop(guard);
     result
+}
+
+/// Records `scope` for the registered service, which reads it as it starts:
+/// a running service is stopped first and started again, also when the
+/// record could not be written, which leaves the one before.
+fn rescope(system: &mut impl Steps, dir: &Path, scope: crate::Scope) -> Result<()> {
+    let running = system.running()?;
+    if running {
+        system.stop()?;
+    }
+    let written = crate::scope::write(dir, scope);
+    let started = if running { system.start() } else { Ok(()) };
+    written.and(started)
 }
 
 fn management_lock(dir: &Path) -> Result<fs::File> {
@@ -1385,6 +1428,9 @@ fn uninstall() -> Result<()> {
 /// cannot be deleted and reports the first such failure.
 fn clean(directory: &crate::cleanup::Directory) -> Result<()> {
     let mut result = directory.remove_file(OWNER_FILE);
+    for name in crate::scope::FILES {
+        result = result.and(directory.remove_file(name));
+    }
     for image in directory.names(image_name)? {
         result = result.and(directory.remove_file(&image));
     }
@@ -1450,11 +1496,19 @@ pub(crate) fn refresh() -> Result<()> {
             }
         }
     };
-    run_helper("update", &owner)
+    run_helper("update", &owner, None)
 }
 
 /// UAC belongs to this explicit settings action, never a background retry.
 pub fn manage(action: &str) -> std::result::Result<ServiceStatus, String> {
+    manage_scoped(action, None)
+}
+
+/// `manage` with the scope an installation, a repair or a rescoping records.
+pub fn manage_scoped(
+    action: &str,
+    scope: Option<crate::Scope>,
+) -> std::result::Result<ServiceStatus, String> {
     if !ACTIONS.contains(&action) {
         return Err(message(87));
     }
@@ -1474,8 +1528,11 @@ pub fn manage(action: &str) -> std::result::Result<ServiceStatus, String> {
     )
     .map_err(message)?;
     if argus_core::privilege::is_elevated() {
-        crate::util::stage("service management helper", run_helper(action, &sid))
-            .map_err(message)?;
+        crate::util::stage(
+            "service management helper",
+            run_helper(action, &sid, scope.map(crate::Scope::name)),
+        )
+        .map_err(message)?;
     } else {
         let executable = std::env::current_exe().map_err(|error| {
             argus_core::diagnostics::warn(
@@ -1485,7 +1542,10 @@ pub fn manage(action: &str) -> std::result::Result<ServiceStatus, String> {
             error.to_string()
         })?;
         let exe = wide(&executable.to_string_lossy());
-        let parameters = wide(&format!("{} {action} {sid}", crate::INSTALL_ARG));
+        let parameters = wide(&match scope {
+            Some(scope) => format!("{} {action} {sid} {}", crate::INSTALL_ARG, scope.name()),
+            None => format!("{} {action} {sid}", crate::INSTALL_ARG),
+        });
         let verb = wide("runas");
         let working = directory()
             .map_err(message)?
@@ -1587,8 +1647,10 @@ mod tests {
             protocol: crate::PROTOCOL,
             diagnostics: None,
             sensor_driver_version: None,
+            scope: crate::Scope::Sensors,
         }));
         assert_eq!(connected.version.as_deref(), Some("0.2.0"));
+        assert_eq!(connected.scope, crate::Scope::Sensors);
         assert!(connected.error.is_none() && !connected.incompatible);
 
         // Another protocol, refused by the pipe or answered with something else.
@@ -1886,6 +1948,7 @@ mod tests {
                 protocol: crate::PROTOCOL,
                 diagnostics: None,
                 sensor_driver_version: None,
+                scope: crate::Scope::Full,
             })
         });
         assert_eq!(status.state, "running");
@@ -2254,6 +2317,23 @@ mod tests {
         world.files.insert("new.exe".into(), "new");
         world.point(Path::new("new.exe")).unwrap();
         world.remove(Path::new("old.exe")).unwrap();
+    }
+
+    #[test]
+    fn rescoping_restarts_a_running_service_even_when_the_record_fails() {
+        let folder = Folder::new();
+        // A folder in the way of the staged record: writing it fails.
+        fs::create_dir(folder.0.join("scope.new")).unwrap();
+        let mut world = World::installed(IMAGE, true);
+        world.running = true;
+        assert!(rescope(&mut world, &folder.0, crate::Scope::Sensors).is_err());
+        assert_eq!(world.steps(), ["stop", "start"]);
+        assert!(world.running);
+
+        // A stopped service is not started; the full scope removes the record.
+        let mut stopped = World::installed(IMAGE, true);
+        assert_eq!(rescope(&mut stopped, &folder.0, crate::Scope::Full), Ok(()));
+        assert!(stopped.steps().is_empty() && !stopped.running);
     }
 
     #[test]

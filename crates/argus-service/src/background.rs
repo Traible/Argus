@@ -24,8 +24,9 @@ struct ServiceExecutor {
     elevated: bool,
     pipe: &'static str,
     route: Result<Option<u32>, String>,
-    /// A service process that speaks another protocol. It refuses rules
-    /// without running them, so they run here while it keeps running.
+    /// A service process that speaks another protocol, or one limited to
+    /// readings. It refuses rules without running them, so they run here
+    /// while it keeps running.
     outdated: Option<u32>,
 }
 
@@ -82,6 +83,12 @@ impl Executor for ServiceExecutor {
         match reply {
             Reply::Done => Ok(()),
             Reply::Error(e) => Err(e),
+            // Nothing ran, as with an outdated service.
+            Reply::Restricted => {
+                self.outdated = Some(server);
+                self.route = Ok(None);
+                rules::apply_rule(rule, pid, created)
+            }
             _ => Err(ActionError::Os(crate::util::message(
                 crate::util::INCOMPATIBLE,
             ))),

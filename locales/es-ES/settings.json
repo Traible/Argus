@@ -232,6 +232,26 @@
       "body": "El registro de autorización se ha perdido, por lo que no es posible confirmar la cuenta para la que se autorizó el servicio. La reparación reinstala los archivos del servicio y lo autoriza para la cuenta de Windows actual; si la sustitución del Administrador de tareas está habilitada, primero se restaura el Administrador de tareas de Windows.",
       "confirm": "Reparar y habilitar",
       "action": "Reparar servicio"
+    },
+    "installSensors": {
+      "title": "¿Habilitar el servicio privilegiado solo para sensores?",
+      "body": "Tras la instalación, el servicio en segundo plano solo realiza consultas de lectura:\n· Con PawnIO instalado, lee datos de los sensores de la CPU y la velocidad de los ventiladores de la placa base mediante módulos fijos;\n· Consulta la identidad del disco, los atributos SMART y los registros de estado con comandos fijos de solo lectura;\n· Cuenta el tráfico de red y las lecturas y escrituras de disco de todos los procesos;\n· Restaura el Administrador de tareas de Windows como administrador de tareas del sistema.\n\nEl servicio no finaliza ni suspende procesos ni cambia su prioridad, no controla ni elimina servicios, no cierra conexiones y no consulta qué procesos usan un archivo; Argus realiza estas acciones con sus propios permisos. Otros programas que se ejecutan con permisos estándar en esta cuenta pueden leer los mismos datos. El servicio se inicia con Windows. La instalación requiere permisos de administrador; después se puede quitar la limitación o desinstalar el servicio en Configuración.",
+      "action": "Instalar solo para sensores"
+    },
+    "scope": {
+      "sensors": "El servicio solo lee datos de sensores y de actividad; Argus actúa sobre procesos y servicios con sus propios permisos.",
+      "limit": {
+        "title": "¿Limitar el servicio privilegiado a los sensores?",
+        "body": "El servicio se reinicia y, a partir de entonces, solo realiza consultas de lectura: sensores, detalles de discos, tráfico de red y lecturas y escrituras de disco de los procesos, y restauración del Administrador de tareas de Windows. Finalizar procesos, controlar servicios, cerrar conexiones y consultar el uso de archivos pasan a realizarse con los propios permisos de Argus. Requiere permisos de administrador.",
+        "confirm": "Limitar a sensores",
+        "action": "Solo sensores"
+      },
+      "full": {
+        "title": "¿Quitar la limitación del servicio privilegiado?",
+        "intro": "El servicio se reinicia con todas sus operaciones.",
+        "confirm": "Quitar la limitación",
+        "action": "Quitar limitación"
+      }
     }
   },
   "taskManager": {

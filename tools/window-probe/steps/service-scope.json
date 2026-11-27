@@ -1,0 +1,47 @@
+{
+  "about": "核对特权服务范围：未安装时“安装并启用”旁的“仅为传感器安装”及其确认框；全部操作的服务提供“仅用于传感器”，确认框说明重新启动与改按 Argus 自身权限执行的操作；仅限传感器的服务在卡片上说明限制并提供“解除限制”，其确认框附安装时的授权说明；以及浅色主题、最小窗口加大字号下的排版。用 `data` 注入服务状态，不安装真实服务。断言中的标题为简体中文，更换 `--language` 时仅用于查看排版。",
+  "window": [1280, 860],
+  "steps": [
+    { "note": "Not installed: both ways to install, each asking with what it grants." },
+    { "control": { "page": "settings", "settingsSection": "privilege", "theme": "dark", "pointerOutside": true },
+      "wait": 1200, "inspect": "layout", "label": "not-installed", "expect": { "page": "settings", "toasts": [] },
+      "capture": "not-installed" },
+    { "control": { "dialog": "privilege", "args": { "action": "installSensors" } }, "inspect": "layout",
+      "label": "install-sensors-asks",
+      "expect": { "dialog.kind": "confirm", "dialog.title": "仅为传感器启用特权服务？" }, "capture": "install-sensors-asks" },
+    { "control": { "keys": ["escape"] }, "inspect": "layout", "label": "install-sensors-closed", "expect": { "dialog": null } },
+
+    { "note": "Running with every operation: it can be limited to sensors." },
+    { "control": { "data": { "privilege": { "state": "running", "authorized": true, "version": "0.1.0",
+          "incompatible": false, "damage": null, "repair": null, "scope": "full", "error": null } } }, "wait": 600,
+      "capture": "full" },
+    { "control": { "dialog": "privilege", "args": { "action": "scopeSensors" } }, "inspect": "layout",
+      "label": "limit-asks", "expect": { "dialog.kind": "confirm", "dialog.title": "将特权服务限制为传感器？" },
+      "capture": "limit-asks" },
+    { "control": { "keys": ["escape"] }, "inspect": "layout", "label": "limit-closed", "expect": { "dialog": null } },
+
+    { "note": "Limited to sensors: the card says so, and lifting the limit asks with what an installation grants." },
+    { "control": { "data": { "privilege": { "state": "running", "authorized": true, "version": "0.1.0",
+          "incompatible": false, "damage": null, "repair": null, "scope": "sensors", "error": null } } }, "wait": 600,
+      "capture": "sensors" },
+    { "control": { "dialog": "privilege", "args": { "action": "scopeFull" } }, "inspect": "layout",
+      "label": "lift-asks", "expect": { "dialog.kind": "confirm", "dialog.title": "解除特权服务的限制？" },
+      "capture": "lift-asks" },
+    { "control": { "keys": ["escape"] }, "inspect": "layout", "label": "lift-closed", "expect": { "dialog": null } },
+
+    { "note": "Stopped and limited: still said, with the start." },
+    { "control": { "data": { "privilege": { "state": "stopped", "authorized": true, "version": null,
+          "incompatible": false, "damage": null, "repair": null, "scope": "sensors", "error": null } } }, "wait": 600,
+      "capture": "sensors-stopped" },
+
+    { "note": "Light theme, then the smallest window with the largest text." },
+    { "control": { "data": { "privilege": { "state": "running", "authorized": true, "version": "0.1.0",
+          "incompatible": false, "damage": null, "repair": null, "scope": "sensors", "error": null } },
+        "theme": "light", "pointerOutside": true }, "wait": 900, "capture": "light" },
+    { "control": { "preference": { "fontSize": 20 } }, "probe": "size 960 640", "wait": 900 },
+    { "control": { "settingsSection": "privilege", "pointerOutside": true }, "capture": "small-large" },
+    { "control": { "dialog": "privilege", "args": { "action": "scopeFull" } }, "inspect": "layout",
+      "label": "small-large-asks", "expect": { "dialog.kind": "confirm", "dialog.settled": true },
+      "capture": "small-large-asks" }
+  ]
+}

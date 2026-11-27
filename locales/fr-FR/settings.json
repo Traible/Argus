@@ -232,6 +232,26 @@
       "body": "L’enregistrement d’autorisation est perdu ; le compte pour lequel le service était autorisé ne peut pas être confirmé. La réparation réinstalle les fichiers du service et autorise le service pour le compte Windows actuel ; si le remplacement du Gestionnaire des tâches est activé, le Gestionnaire des tâches Windows est d’abord restauré.",
       "confirm": "Réparer et activer",
       "action": "Réparer le service"
+    },
+    "installSensors": {
+      "title": "Activer le service privilégié uniquement pour les capteurs ?",
+      "body": "Une fois installé, le service en arrière-plan n’effectue que des requêtes en lecture seule :\n· Lorsque PawnIO est installé, il lit les données des capteurs CPU et la vitesse des ventilateurs de la carte mère au moyen de modules fixes ;\n· Il interroge l’identité des disques, les attributs SMART et les journaux d’intégrité au moyen de commandes fixes en lecture seule ;\n· Il comptabilise le trafic réseau et les lectures et écritures disque de tous les processus ;\n· Il rétablit le Gestionnaire des tâches de Windows comme gestionnaire des tâches du système.\n\nLe service ne termine ni ne suspend de processus et ne modifie pas leur priorité, ne contrôle ni ne supprime de services, ne ferme pas de connexions et ne recherche pas les processus qui utilisent un fichier ; Argus effectue ces opérations avec ses propres droits. Les autres programmes exécutés avec des droits standard sous ce compte peuvent lire les mêmes données. Le service démarre avec Windows. L’installation nécessite des droits d’administrateur ; la limitation peut ensuite être levée, ou le service désinstallé, dans les paramètres.",
+      "action": "Installer pour les capteurs uniquement"
+    },
+    "scope": {
+      "sensors": "Le service ne lit que les données des capteurs et d’activité ; Argus agit sur les processus et les services avec ses propres droits.",
+      "limit": {
+        "title": "Limiter le service privilégié aux capteurs ?",
+        "body": "Le service redémarre et n’effectue ensuite que des requêtes en lecture seule : capteurs, détails des disques, trafic réseau et lectures et écritures disque des processus, et rétablissement du Gestionnaire des tâches de Windows. La fin des processus, le contrôle des services, la fermeture des connexions et la recherche de l’utilisation des fichiers s’effectuent alors avec les propres droits d’Argus. Nécessite des droits d’administrateur.",
+        "confirm": "Limiter aux capteurs",
+        "action": "Capteurs uniquement"
+      },
+      "full": {
+        "title": "Lever la limitation du service privilégié ?",
+        "intro": "Le service redémarre avec toutes ses opérations.",
+        "confirm": "Lever la limitation",
+        "action": "Lever la limitation"
+      }
     }
   },
   "taskManager": {

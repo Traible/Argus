@@ -327,14 +327,20 @@ fn disconnect(pipe: HANDLE) -> Result<()> {
     }
 }
 
-pub fn serve(name: &str, owner: String, stop: Arc<Handle>, ready: impl FnOnce()) -> Result<()> {
+pub fn serve(
+    name: &str,
+    owner: String,
+    scope: crate::scope::Scope,
+    stop: Arc<Handle>,
+    ready: impl FnOnce(),
+) -> Result<()> {
     let descriptor = security::pipe_descriptor(&owner)?;
     serve_with_descriptor(
         name,
         owner,
         stop,
         &descriptor,
-        Arc::new(Context::new()),
+        Arc::new(Context::new(scope)),
         ready,
     )
 }
@@ -762,6 +768,7 @@ pub(crate) mod tests {
                         protocol,
                         diagnostics: None,
                         sensor_driver_version: None,
+                        scope: crate::Scope::Full,
                     };
                     send(client.0, &pong, None, Instant::now() + READ_TIMEOUT).unwrap();
                 }

@@ -232,6 +232,26 @@
       "body": "The authorization record is lost, so the account that the service was authorized for can't be confirmed. Repairing reinstalls the service files and authorizes the service for the current Windows account; an enabled Task Manager replacement is first restored to Windows Task Manager.",
       "confirm": "Repair and enable",
       "action": "Repair service"
+    },
+    "installSensors": {
+      "title": "Enable the privileged service for sensors only?",
+      "body": "Once installed, the background service runs read-only queries only:\n· With PawnIO installed, reads CPU sensor data and motherboard fan speeds through fixed modules;\n· Queries disk identity, SMART attributes and health logs with fixed read-only commands;\n· Counts network traffic and disk reads and writes of all processes;\n· Restores Windows Task Manager as the system task manager.\n\nThe service does not end or suspend processes or change their priority, does not control or delete services, does not close connections, and does not look up which processes use a file; Argus does these with its own permissions. Other programs running with standard permissions under this account can read the same data. The service starts with Windows. Installing requires administrator permission; the limit can be lifted or the service uninstalled in Settings later.",
+      "action": "Install for sensors only"
+    },
+    "scope": {
+      "sensors": "The service only reads sensor and activity data; Argus acts on processes and services with its own permissions.",
+      "limit": {
+        "title": "Limit the privileged service to sensors?",
+        "body": "The service restarts and from then on runs read-only queries only: sensors, disk details, network traffic and disk reads and writes of processes, and restoring Windows Task Manager. Ending processes, controlling services, closing connections and looking up file use then run with Argus's own permissions. Requires administrator permission.",
+        "confirm": "Limit to sensors",
+        "action": "Sensors only"
+      },
+      "full": {
+        "title": "Lift the limit of the privileged service?",
+        "intro": "The service restarts with all of its operations.",
+        "confirm": "Lift the limit",
+        "action": "Lift limit"
+      }
     }
   },
   "taskManager": {

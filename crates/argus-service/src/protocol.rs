@@ -4,6 +4,8 @@ use argus_core::rules::{self, ProcessRule};
 use argus_core::services::{ServiceAction, ServiceCatalog, StartType};
 use serde::{Deserialize, Serialize};
 
+use crate::scope::Scope;
+
 pub const MAX_FRAME: usize = 16 * 1024;
 pub const MAX_REPLY: usize = 1024 * 1024;
 
@@ -12,15 +14,17 @@ pub(crate) struct Context {
     network: crate::network::NetworkMonitor,
     sensors: crate::sensors::SensorMonitor,
     disk: crate::disk::DiskMonitor,
+    scope: Scope,
 }
 
 impl Context {
-    pub fn new() -> Self {
+    pub fn new(scope: Scope) -> Self {
         Self {
             services: ServiceCatalog::default(),
             network: crate::network::NetworkMonitor::spawn(),
             sensors: crate::sensors::SensorMonitor::spawn(),
             disk: crate::disk::DiskMonitor::new(),
+            scope,
         }
     }
 
@@ -31,6 +35,15 @@ impl Context {
             network: crate::network::NetworkMonitor::disabled(),
             sensors: crate::sensors::SensorMonitor::disabled(),
             disk: crate::disk::DiskMonitor::disabled(),
+            scope: Scope::Full,
+        }
+    }
+
+    #[cfg(test)]
+    pub fn scoped(scope: Scope) -> Self {
+        Self {
+            scope,
+            ..Self::testing()
         }
     }
 
@@ -45,6 +58,7 @@ impl Context {
             network,
             sensors,
             disk,
+            scope: Scope::Full,
         }
     }
 }
@@ -141,6 +155,10 @@ pub enum Reply {
         diagnostics: Option<crate::ServiceDiagnostics>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         sensor_driver_version: Option<u32>,
+        /// What the service does for its account; absent from services
+        /// that predate scopes, which do everything.
+        #[serde(default)]
+        scope: Scope,
     },
     Done,
     Network(Option<crate::NetworkFrame>),
@@ -152,6 +170,9 @@ pub enum Reply {
     Handles(argus_core::handles::HandleReport),
     Priority(Priority),
     Error(ActionError),
+    /// The service is limited to readings (`Scope::Sensors`) and did not run
+    /// the operation: the host acts with its own rights, as without a service.
+    Restricted,
 }
 
 impl Operation {
@@ -234,6 +255,9 @@ pub fn execute(operation: Operation, context: &Context, client_pid: u32) -> Repl
     if let Err(e) = operation.validate() {
         return Reply::Error(e);
     }
+    if !context.scope.permits(&operation) {
+        return Reply::Restricted;
+    }
     let result = match operation {
         Operation::DiskDetails { index } => {
             // Bound hardware work across clients; a blocked storage driver must
@@ -283,6 +307,7 @@ pub fn execute(operation: Operation, context: &Context, client_pid: u32) -> Repl
                 protocol: crate::PROTOCOL,
                 diagnostics: crate::diagnostics::snapshot(),
                 sensor_driver_version: crate::driver::running_device_version(),
+                scope: context.scope,
             };
         }
         // A client cannot ask the broker to bypass the host's self-protection.
@@ -341,6 +366,55 @@ pub fn execute(operation: Operation, context: &Context, client_pid: u32) -> Repl
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_sensors_scope_runs_nothing_but_readings() {
+        let context = Context::scoped(Scope::Sensors);
+        // A process that would exist for the operation to reach: this test's.
+        let pid = std::process::id() + 1;
+        for operation in [
+            Operation::Terminate {
+                pid,
+                create_time: 1,
+            },
+            Operation::Suspend {
+                pid,
+                create_time: 1,
+                suspend: true,
+            },
+            Operation::ControlService {
+                name: "Spooler".into(),
+                action: ServiceAction::Stop,
+            },
+            Operation::FindHandles {
+                paths: vec![r"C:\Windows".into()],
+            },
+        ] {
+            assert!(
+                matches!(execute(operation, &context, 1), Reply::Restricted),
+                "restricted"
+            );
+        }
+        // What fails validation still says why, whatever the scope.
+        assert!(matches!(
+            execute(Operation::DiskDetails { index: 9999 }, &context, 1),
+            Reply::Error(ActionError::Refused)
+        ));
+        assert!(matches!(
+            execute(Operation::Ping, &context, 1),
+            Reply::Pong {
+                scope: Scope::Sensors,
+                ..
+            }
+        ));
+        assert!(matches!(
+            execute(Operation::Ping, &Context::testing(), 1),
+            Reply::Pong {
+                scope: Scope::Full,
+                ..
+            }
+        ));
+    }
 
     #[test]
     fn registry_start_type_guards_the_name_like_the_scm_operation() {

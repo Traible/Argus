@@ -14,6 +14,7 @@ mod layout;
 mod network;
 mod pipe;
 mod protocol;
+mod scope;
 mod security;
 mod sensors;
 mod server;
@@ -26,9 +27,10 @@ use argus_core::tr;
 pub use background::{NetworkClient, RuleRunner};
 pub use diagnostics::ServiceDiagnostics;
 pub use disk::DiskClient;
-pub use install::{Damage, ServiceStatus, manage, status};
+pub use install::{Damage, ServiceStatus, manage, manage_scoped, status};
 pub use network::NetworkFrame;
 pub use protocol::{Operation, Reply};
+pub use scope::Scope;
 pub use sensors::SensorClient;
 
 pub const SERVICE_NAME: &str = if cfg!(debug_assertions) {
@@ -55,7 +57,7 @@ const REMOVE_ARG: &str = "--argus-service-remove";
 /// installed service in the same elevation.
 const REFRESH_ARG: &str = "--argus-service-refresh";
 const VERSION: &str = env!("CARGO_PKG_VERSION");
-const PROTOCOL: u32 = 12;
+const PROTOCOL: u32 = 13;
 
 /// Handle service/helper modes before starting the native UI, its singleton or sampler.
 pub fn run_mode() -> Option<i32> {
@@ -70,9 +72,9 @@ pub fn run_mode() -> Option<i32> {
             argus_core::diagnostics::capture_helper_failures();
             Some(server::dispatch().map_or_else(|e| e as i32, |_| 0))
         }
-        Some(INSTALL_ARG) if args.len() == 3 => {
+        Some(INSTALL_ARG) if matches!(args.len(), 3 | 4) => {
             Some(diagnostics::helper("privileged service helper", || {
-                install::run_helper(&args[1], &args[2])
+                install::run_helper(&args[1], &args[2], args.get(3).map(String::as_str))
             }))
         }
         Some(REMOVE_ARG) if args.len() == 1 => Some(remove_for_uninstall()),
@@ -109,7 +111,7 @@ fn remove_for_uninstall() -> i32 {
         Ok(s) if s.state == "notInstalled" => {
             let _ = crate::util::stage(
                 "privileged service leftover removal",
-                install::run_helper("uninstall", ""),
+                install::run_helper("uninstall", "", None),
             );
             0
         }
@@ -142,6 +144,8 @@ pub fn find_handle_lockers(paths: Vec<String>) -> argus_core::handles::HandleRep
             .transpose()
         });
     let fallback = match service {
+        // A service limited to readings does not scan: as without one.
+        Ok(Some(Reply::Restricted)) => Fallback::NoService,
         Ok(Some(Reply::Handles(mut report))) if report.summary.available => {
             report.summary.via_service = true;
             return report;
@@ -214,7 +218,7 @@ pub fn disk_details(index: u32) -> argus_core::hardware::disk_details::DiskDetai
             }
             _ => DiskQueryState::Unavailable,
         },
-        Ok(Routed::Absent) => DiskQueryState::ServiceUnavailable,
+        Ok(Routed::Absent | Routed::Restricted) => DiskQueryState::ServiceUnavailable,
         Ok(Routed::Outdated) => DiskQueryState::ServiceOutdated,
         Err(_) => DiskQueryState::Unavailable,
     };
@@ -250,6 +254,9 @@ pub enum Routed {
     /// running it: the host may act with its own rights; where those fall
     /// short, the service needs an update.
     Outdated,
+    /// The service is limited to readings and did not run the operation:
+    /// the host acts with its own rights, as without a service.
+    Restricted,
     Replied(Box<Reply>),
 }
 
@@ -260,6 +267,7 @@ pub fn route(operation: Operation) -> Result<Routed, String> {
         return Ok(Routed::Absent);
     };
     match pipe::request(PIPE_NAME, pid, operation) {
+        Ok(Reply::Restricted) => Ok(Routed::Restricted),
         Ok(reply) => Ok(Routed::Replied(Box::new(reply))),
         Err(util::INCOMPATIBLE) => Ok(Routed::Outdated),
         Err(e) => Err(util::message(e)),

@@ -379,6 +379,9 @@ impl Desktop {
         let p = self.palette;
         let tint = self.located_tint(id);
         let (border, fill) = self.located_colors(tint);
+        // Many buttons go below the note and wrap, rather than squeeze it to
+        // a word per line in a narrow window.
+        let stacked = id == "taskManager" || controls.len() >= 4;
         div()
             .id(SharedString::from(format!("setting-{id}")))
             .flex()
@@ -424,12 +427,12 @@ impl Desktop {
                     .py(px(8.))
                     .border_t_1()
                     .border_color(p.stroke)
-                    .when(id == "taskManager", |d| d.flex_col().items_start())
+                    .when(stacked, |d| d.flex_col().items_start())
                     .child(
                         div()
                             .flex_1()
                             .min_w_0()
-                            .when(id == "taskManager", |d| d.w_full())
+                            .when(stacked, |d| d.w_full())
                             .text_size(theme::font(12.))
                             .text_color(p.muted)
                             .child(note)
@@ -443,7 +446,7 @@ impl Desktop {
                             .flex()
                             .items_center()
                             .gap(px(8.))
-                            .when(id == "taskManager", |d| d.w_full().flex_wrap())
+                            .when(stacked, |d| d.w_full().flex_wrap())
                             .children(controls),
                     ),
             )
@@ -1266,10 +1269,13 @@ impl Desktop {
             ("broken", Some("repair")) => Some("repair"),
             _ => None,
         };
+        let sensors_only = text(&status, "scope") == "sensors";
         let note = label(match state_name {
             "broken" if repair.is_some() => "settings.privilege.broken.repair",
             "broken" => "settings.privilege.broken.remove",
             "deletePending" => "settings.privilege.deletePending",
+            "notInstalled" => "settings.privilege.statusDesc",
+            _ if sensors_only => "settings.privilege.scope.sensors",
             _ => "settings.privilege.statusDesc",
         });
         let action =
@@ -1312,6 +1318,13 @@ impl Desktop {
                     "install",
                     cx,
                 ));
+                controls.push(action(
+                    self,
+                    "installSensors",
+                    "settings.privilege.installSensors.action",
+                    "installSensors",
+                    cx,
+                ));
             } else if state_name == "broken" {
                 // Starting or updating cannot work on what is left; removing
                 // the registration always can.
@@ -1349,6 +1362,23 @@ impl Desktop {
                         "update",
                         cx,
                     ));
+                    controls.push(if sensors_only {
+                        action(
+                            self,
+                            "scopeFull",
+                            "settings.privilege.scope.full.action",
+                            "scopeFull",
+                            cx,
+                        )
+                    } else {
+                        action(
+                            self,
+                            "scopeSensors",
+                            "settings.privilege.scope.limit.action",
+                            "scopeSensors",
+                            cx,
+                        )
+                    });
                 }
                 controls.push(action(
                     self,
@@ -1390,6 +1420,28 @@ impl Desktop {
                 label("settings.privilege.install.title"),
                 label("settings.privilege.install.body"),
                 "settings.privilege.install.action",
+            ),
+            "installSensors" => (
+                label("settings.privilege.installSensors.title"),
+                label("settings.privilege.installSensors.body"),
+                "settings.privilege.installSensors.action",
+            ),
+            "scopeSensors" => (
+                label("settings.privilege.scope.limit.title"),
+                label("settings.privilege.scope.limit.body"),
+                "settings.privilege.scope.limit.confirm",
+            ),
+            // What lifting the limit grants is what an installation does.
+            "scopeFull" => (
+                label("settings.privilege.scope.full.title"),
+                format!(
+                    "{}
+
+{}",
+                    label("settings.privilege.scope.full.intro"),
+                    label("settings.privilege.install.body")
+                ),
+                "settings.privilege.scope.full.confirm",
             ),
             "repair" => (
                 label("settings.privilege.repair.title"),
@@ -1465,9 +1517,18 @@ impl Desktop {
         self.ui
             .errors
             .insert("privilegeAction".into(), action.clone());
+        // The card's choices: an installation or a rescoping names its scope,
+        // and a repair keeps what the folder records.
+        let (action, scope) = match action.as_str() {
+            "install" => ("install", Some("full")),
+            "installSensors" => ("install", Some("sensors")),
+            "scopeSensors" => ("scope", Some("sensors")),
+            "scopeFull" => ("scope", Some("full")),
+            other => (other, None),
+        };
         self.request(
             "manage_privileged_service",
-            json!({"action":action}),
+            json!({"action":action,"scope":scope}),
             None,
             window,
             cx,

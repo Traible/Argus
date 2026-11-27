@@ -232,6 +232,26 @@
       "body": "Der Autorisierungseintrag ist verloren gegangen; das Konto, für das der Dienst autorisiert war, kann nicht bestätigt werden. Die Reparatur installiert die Dienstdateien neu und autorisiert den Dienst für das aktuelle Windows-Konto; ein aktivierter Task-Manager-Ersatz wird zuvor auf den Windows-Task-Manager zurückgesetzt.",
       "confirm": "Reparieren und aktivieren",
       "action": "Dienst reparieren"
+    },
+    "installSensors": {
+      "title": "Privilegierten Dienst nur für Sensoren aktivieren?",
+      "body": "Nach der Installation führt der Hintergrunddienst nur lesende Abfragen aus:\n· Bei installiertem PawnIO liest er über feste Module CPU-Sensordaten und Lüfterdrehzahlen der Hauptplatine;\n· Er fragt mit festen Nur-Lese-Befehlen Datenträgeridentität, SMART-Attribute und Integritätsprotokolle ab;\n· Er zählt Netzwerkverkehr sowie Lese- und Schreibvorgänge auf Datenträgern aller Prozesse;\n· Er stellt den Windows-Task-Manager als System-Task-Manager wieder her.\n\nDer Dienst beendet oder unterbricht keine Prozesse und ändert nicht ihre Priorität, steuert oder löscht keine Dienste, trennt keine Verbindungen und ermittelt nicht, welche Prozesse eine Datei verwenden; dies führt Argus mit seinen eigenen Rechten aus. Andere Programme, die mit Standardrechten unter diesem Konto laufen, können dieselben Daten lesen. Der Dienst startet mit Windows. Die Installation erfordert Administratorrechte; die Einschränkung lässt sich später in den Einstellungen aufheben oder der Dienst deinstallieren.",
+      "action": "Nur für Sensoren installieren"
+    },
+    "scope": {
+      "sensors": "Der Dienst liest nur Sensor- und Aktivitätsdaten; Prozesse und Dienste verwaltet Argus mit seinen eigenen Rechten.",
+      "limit": {
+        "title": "Privilegierten Dienst auf Sensoren beschränken?",
+        "body": "Der Dienst wird neu gestartet und führt danach nur lesende Abfragen aus: Sensoren, Datenträgerdetails, Netzwerkverkehr sowie Lese- und Schreibvorgänge von Prozessen und das Wiederherstellen des Windows-Task-Managers. Prozesse beenden, Dienste steuern, Verbindungen trennen und Dateiverwendung ermitteln erfolgt dann mit den eigenen Rechten von Argus. Erfordert Administratorrechte.",
+        "confirm": "Auf Sensoren beschränken",
+        "action": "Nur Sensoren"
+      },
+      "full": {
+        "title": "Einschränkung des privilegierten Dienstes aufheben?",
+        "intro": "Der Dienst wird mit allen Vorgängen neu gestartet.",
+        "confirm": "Einschränkung aufheben",
+        "action": "Einschränkung aufheben"
+      }
     }
   },
   "taskManager": {

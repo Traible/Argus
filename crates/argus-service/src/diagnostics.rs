@@ -360,6 +360,7 @@ mod tests {
             version: "0.2.0".into(),
             protocol: 9,
             sensor_driver_version: Some(0x0002_0200),
+            scope: crate::Scope::Sensors,
             diagnostics: Some(ServiceDiagnostics {
                 pid: 42,
                 created: 7,

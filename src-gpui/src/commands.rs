@@ -227,6 +227,7 @@ fn privileged<T>(
     let (source, with_rights) = match &routed {
         Routed::Absent => ("local fallback (no service)", false),
         Routed::Outdated => ("local fallback (incompatible service)", false),
+        Routed::Restricted => ("local fallback (service limited to sensors)", false),
         Routed::Replied(_) => ("privileged service", true),
     };
     let result = settle(routed, replied, local);
@@ -262,7 +263,7 @@ fn settle<T>(
     local: impl FnOnce() -> Result<T, ActionError>,
 ) -> Result<T, ActionError> {
     match routed {
-        Routed::Absent => local(),
+        Routed::Absent | Routed::Restricted => local(),
         Routed::Outdated => {
             if !OUTDATED_LOGGED.swap(true, std::sync::atomic::Ordering::Relaxed) {
                 log::warn!("privileged service: incompatible protocol; acting with own rights");
@@ -466,11 +467,13 @@ pub fn privileged_service_status() -> Result<ServiceStatus, String> {
     argus_service::status()
 }
 
+/// `scope` is what an installation, a repair or a rescoping records.
 pub fn manage_privileged_service(
     state: State<'_, AppState>,
     action: String,
+    scope: Option<argus_service::Scope>,
 ) -> Result<ServiceStatus, String> {
-    let status = argus_service::manage(&action).inspect_err(|e| {
+    let status = argus_service::manage_scoped(&action, scope).inspect_err(|e| {
         log::warn!(
             "privileged service {} failed: {}",
             argus_core::diagnostics::action(&action),
@@ -1845,6 +1848,24 @@ mod tests {
             Err(ActionError::NotFound)
         ));
         assert!(matches!(settle(Routed::Outdated, done, || Ok(())), Ok(())));
+    }
+
+    #[test]
+    fn a_service_limited_to_sensors_leaves_actions_to_argus_own_rights() {
+        let mut ran = false;
+        assert!(matches!(
+            settle(Routed::Restricted, done, || {
+                ran = true;
+                Ok(())
+            }),
+            Ok(())
+        ));
+        assert!(ran);
+        // A denial is Argus's own, not one that an update of the service fixes.
+        assert!(matches!(
+            settle(Routed::Restricted, done, denied),
+            Err(ActionError::AccessDenied)
+        ));
     }
 
     #[test]
