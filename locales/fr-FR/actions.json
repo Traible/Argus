@@ -44,6 +44,7 @@
     "critical": "{name} est un processus système critique. Son arrêt ferait planter Windows ; l’opération a été bloquée.",
     "refused": "{name} ne peut pas être terminé.",
     "serviceOutdated": "Impossible de terminer {name} : accès refusé. La version du service privilégié est incompatible. Mettez le service à jour et réessayez.",
+    "serviceRestricted": "Impossible de terminer {name} : accès refusé. Le service privilégié est limité aux capteurs ; levez la limitation dans les paramètres ou exécutez Argus en tant qu’administrateur. Les processus protégés peuvent rester inaccessibles.",
     "generic": "Impossible de terminer {name} : {error}",
     "criticalityUnknown": "Impossible de vérifier si {name} est un processus système critique. L’arrêt a été bloqué."
   },
@@ -66,6 +67,7 @@
       "accessDenied": "Accès refusé. Activez le service privilégié dans les paramètres ou exécutez Argus en tant qu’administrateur. La priorité d’I/O des processus protégés peut rester impossible à modifier.",
       "refused": "La priorité d’I/O de {name} ne peut pas être modifiée.",
       "serviceOutdated": "Accès refusé. La version du service privilégié est incompatible ; mettez le service à jour et réessayez.",
+      "serviceRestricted": "Accès refusé. Le service privilégié est limité aux capteurs ; levez la limitation dans les paramètres ou exécutez Argus en tant qu’administrateur. La priorité d’I/O des processus protégés peut rester impossible à modifier.",
       "notFound": "{name} est déjà terminé."
     },
     "partial": {
@@ -81,6 +83,7 @@
       "accessDenied": "Accès refusé. Activez le service privilégié dans les paramètres ou exécutez Argus en tant qu’administrateur ; les processus protégés peuvent rester inaccessibles.",
       "refused": "La priorité mémoire de {name} ne peut pas être modifiée.",
       "serviceOutdated": "Accès refusé. La version du service privilégié est incompatible ; mettez le service à jour et réessayez.",
+      "serviceRestricted": "Accès refusé. Le service privilégié est limité aux capteurs ; levez la limitation dans les paramètres ou exécutez Argus en tant qu’administrateur ; les processus protégés peuvent rester inaccessibles.",
       "notFound": "{name} est déjà terminé."
     },
     "partial": {
@@ -123,6 +126,7 @@
       "accessDenied": "Accès refusé. Activez le service privilégié dans les paramètres ou exécutez Argus en tant qu’administrateur ; les processus protégés peuvent rester inaccessibles.",
       "refused": "{name} ne peut pas être suspendu ni repris.",
       "serviceOutdated": "Accès refusé. La version du service privilégié est incompatible ; mettez le service à jour et réessayez.",
+      "serviceRestricted": "Accès refusé. Le service privilégié est limité aux capteurs ; levez la limitation dans les paramètres ou exécutez Argus en tant qu’administrateur ; les processus protégés peuvent rester inaccessibles.",
       "critical": "{name} est un processus système critique. Le suspendre bloquerait Windows ; l’opération a été bloquée.",
       "stillSuspended": "{name} est peut-être encore suspendu : certains threads n’ont pas pu être repris ou leur état n’a pas pu être lu. Réessayez."
     },

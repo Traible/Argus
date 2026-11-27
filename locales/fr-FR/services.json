@@ -45,6 +45,7 @@
       "notFound": "Le service {name} est introuvable.",
       "refused": "Le service {name} ne peut pas être supprimé.",
       "serviceOutdated": "Accès refusé : impossible de supprimer le service {name}. La version du service privilégié est incompatible ; mettez le service à jour et réessayez.",
+      "serviceRestricted": "Accès refusé : impossible de supprimer le service {name}. Le service privilégié est limité aux capteurs ; levez la limitation dans les paramètres ou exécutez Argus en tant qu’administrateur ; les services protégés peuvent rester inaccessibles.",
       "generic": "Impossible de supprimer le service {name} : {error}",
       "accessDeniedPrivileged": "Windows a refusé la suppression du service « {name} ». Ce service est peut-être protégé par Windows ou par un logiciel de sécurité."
     }
@@ -73,6 +74,7 @@
     "notFound": "Le service {name} est introuvable.",
     "refused": "Argus ne peut pas modifier le service {name}.",
     "serviceOutdated": "Impossible de modifier le service {name} : accès refusé. La version du service privilégié n’est pas compatible ; mettez le service à jour et réessayez.",
+    "serviceRestricted": "Droits insuffisants pour modifier le service « {name} ». Le service privilégié est limité aux capteurs ; levez la limitation dans les paramètres ou exécutez Argus en tant qu’administrateur.",
     "accessDeniedPrivileged": "Windows a refusé la modification du service « {name} ». Ce service est peut-être protégé par Windows ou par un logiciel de sécurité."
   }
 }

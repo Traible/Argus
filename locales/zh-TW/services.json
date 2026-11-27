@@ -45,6 +45,7 @@
       "notFound": "找不到服務 {name}。",
       "refused": "無法刪除服務 {name}。",
       "serviceOutdated": "沒有權限刪除服務 {name}。特殊權限服務版本不相容，請更新服務後重試。",
+      "serviceRestricted": "沒有權限刪除服務 {name}。特殊權限服務已限制為感應器，請在設定中解除限制，或以系統管理員身分執行 Argus；受保護的服務仍可能無法刪除。",
       "generic": "無法刪除服務 {name}：{error}",
       "accessDeniedPrivileged": "Windows 拒絕刪除服務「{name}」。該服務可能受到系統或安全性軟體保護。"
     }
@@ -73,6 +74,7 @@
     "notFound": "找不到服務 {name}。",
     "refused": "Argus 無法變更服務 {name}。",
     "serviceOutdated": "無法變更服務 {name}：存取遭拒。特權服務版本不相容，請更新服務後再試一次。",
+    "serviceRestricted": "權限不足，無法變更服務「{name}」。特殊權限服務已限制為感應器，可在設定中解除限制，或以系統管理員身分執行 Argus。",
     "accessDeniedPrivileged": "Windows 拒絕變更服務「{name}」。該服務可能受到系統或安全性軟體保護。"
   }
 }

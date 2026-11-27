@@ -24,6 +24,7 @@
     "critical": "{name} 是系統關鍵處理程序，結束該處理程序會導致系統當機，操作已封鎖。",
     "refused": "無法結束 {name}。",
     "serviceOutdated": "沒有權限結束 {name}。特殊權限服務版本不相容，更新服務後可重試。",
+    "serviceRestricted": "沒有權限結束 {name}。特殊權限服務已限制為感應器，可在設定中解除限制，或以系統管理員身分執行 Argus；受保護的處理程序仍可能無法結束。",
     "generic": "無法結束 {name}：{error}",
     "criticalityUnknown": "無法確認 {name} 是否為系統關鍵處理程序；已阻止結束。"
   },
@@ -42,6 +43,7 @@
       "accessDenied": "沒有權限。請在設定中啟用特殊權限服務，或以系統管理員身分執行 Argus；受保護的處理程序仍可能無法變更 I/O 優先順序。",
       "refused": "無法變更 {name} 的 I/O 優先順序。",
       "serviceOutdated": "沒有權限。特權服務版本不相容，請更新服務後重試。",
+      "serviceRestricted": "沒有權限。特殊權限服務已限制為感應器，請在設定中解除限制，或以系統管理員身分執行 Argus；受保護的處理程序仍可能無法變更 I/O 優先順序。",
       "notFound": "{name} 已經結束。"
     },
     "partial": "已變更 {count} 個處理程序的 I/O 優先順序，{failed} 個未能變更：{error}",
@@ -53,6 +55,7 @@
       "accessDenied": "沒有權限。請在設定中啟用特殊權限服務，或以系統管理員身分執行 Argus；受保護的處理程序仍可能無法變更記憶體優先順序。",
       "refused": "無法變更 {name} 的記憶體優先順序。",
       "serviceOutdated": "沒有權限。特權服務版本不相容，請更新服務後重試。",
+      "serviceRestricted": "沒有權限。特殊權限服務已限制為感應器，請在設定中解除限制，或以系統管理員身分執行 Argus；受保護的處理程序仍可能無法變更記憶體優先順序。",
       "notFound": "{name} 已經結束。"
     },
     "partial": "已變更 {count} 個處理程序的記憶體優先順序，{failed} 個未能變更：{error}",
@@ -79,6 +82,7 @@
       "accessDenied": "沒有權限。請在設定中啟用特殊權限服務，或以系統管理員身分執行 Argus；受保護的處理程序仍可能無法暫停或繼續。",
       "refused": "{name} 無法暫停或繼續。",
       "serviceOutdated": "沒有權限。特權服務版本不相容，請更新服務後重試。",
+      "serviceRestricted": "沒有權限。特殊權限服務已限制為感應器，請在設定中解除限制，或以系統管理員身分執行 Argus；受保護的處理程序仍可能無法暫停或繼續。",
       "critical": "{name} 是系統關鍵處理程序，暫停該處理程序會使 Windows 停止回應，操作已封鎖。",
       "stillSuspended": "{name} 可能仍處於暫停狀態：部分執行緒未能繼續，或無法讀取其狀態。請重試。"
     },

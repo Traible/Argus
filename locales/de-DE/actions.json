@@ -39,6 +39,7 @@
     "critical": "{name} ist ein kritischer Systemprozess. Das Beenden würde Windows zum Absturz bringen; die Aktion wurde blockiert.",
     "refused": "{name} kann nicht beendet werden.",
     "serviceOutdated": "{name} konnte nicht beendet werden: Zugriff verweigert. Die Version des privilegierten Dienstes ist inkompatibel. Den Dienst aktualisieren und erneut versuchen.",
+    "serviceRestricted": "{name} konnte nicht beendet werden: Zugriff verweigert. Der privilegierte Dienst ist auf Sensoren beschränkt; die Einschränkung in den Einstellungen aufheben oder Argus als Administrator ausführen. Geschützte Prozesse können weiterhin eingeschränkt sein.",
     "generic": "{name} konnte nicht beendet werden: {error}",
     "criticalityUnknown": "Es konnte nicht geprüft werden, ob {name} ein kritischer Systemprozess ist. Das Beenden wurde blockiert."
   },
@@ -60,6 +61,7 @@
       "accessDenied": "Zugriff verweigert. Aktivieren Sie den privilegierten Dienst in den Einstellungen oder führen Sie Argus als Administrator aus. Die I/O-Priorität geschützter Prozesse lässt sich möglicherweise weiterhin nicht ändern.",
       "refused": "Die I/O-Priorität von {name} kann nicht geändert werden.",
       "serviceOutdated": "Zugriff verweigert. Die Version des privilegierten Dienstes ist nicht kompatibel; aktualisieren Sie den Dienst und versuchen Sie es erneut.",
+      "serviceRestricted": "Zugriff verweigert. Der privilegierte Dienst ist auf Sensoren beschränkt; heben Sie die Einschränkung in den Einstellungen auf oder führen Sie Argus als Administrator aus. Die I/O-Priorität geschützter Prozesse lässt sich möglicherweise weiterhin nicht ändern.",
       "notFound": "{name} wurde bereits beendet."
     },
     "partial": {
@@ -74,6 +76,7 @@
       "accessDenied": "Zugriff verweigert. Aktivieren Sie den privilegierten Dienst in den Einstellungen oder führen Sie Argus als Administrator aus; geschützte Prozesse bleiben möglicherweise unerreichbar.",
       "refused": "Die Speicherpriorität von {name} kann nicht geändert werden.",
       "serviceOutdated": "Zugriff verweigert. Die Version des privilegierten Dienstes ist nicht kompatibel; aktualisieren Sie den Dienst und versuchen Sie es erneut.",
+      "serviceRestricted": "Zugriff verweigert. Der privilegierte Dienst ist auf Sensoren beschränkt; heben Sie die Einschränkung in den Einstellungen auf oder führen Sie Argus als Administrator aus; geschützte Prozesse bleiben möglicherweise unerreichbar.",
       "notFound": "{name} wurde bereits beendet."
     },
     "partial": {
@@ -112,6 +115,7 @@
       "accessDenied": "Zugriff verweigert. Aktivieren Sie den privilegierten Dienst in den Einstellungen oder führen Sie Argus als Administrator aus; geschützte Prozesse bleiben möglicherweise unerreichbar.",
       "refused": "{name} kann nicht angehalten oder fortgesetzt werden.",
       "serviceOutdated": "Zugriff verweigert. Die Version des privilegierten Dienstes ist nicht kompatibel; aktualisieren Sie den Dienst und versuchen Sie es erneut.",
+      "serviceRestricted": "Zugriff verweigert. Der privilegierte Dienst ist auf Sensoren beschränkt; heben Sie die Einschränkung in den Einstellungen auf oder führen Sie Argus als Administrator aus; geschützte Prozesse bleiben möglicherweise unerreichbar.",
       "critical": "{name} ist ein kritischer Systemprozess. Das Anhalten würde Windows einfrieren; die Aktion wurde blockiert.",
       "stillSuspended": "{name} ist möglicherweise noch angehalten: Einige Threads konnten nicht fortgesetzt oder ihr Zustand nicht gelesen werden. Versuchen Sie es erneut."
     },

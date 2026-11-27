@@ -263,7 +263,8 @@ fn settle<T>(
     local: impl FnOnce() -> Result<T, ActionError>,
 ) -> Result<T, ActionError> {
     match routed {
-        Routed::Absent | Routed::Restricted => local(),
+        Routed::Absent => local(),
+        Routed::Restricted => restricted(local()),
         Routed::Outdated => {
             if !OUTDATED_LOGGED.swap(true, std::sync::atomic::Ordering::Relaxed) {
                 log::warn!("privileged service: incompatible protocol; acting with own rights");
@@ -285,6 +286,15 @@ static OUTDATED_LOGGED: std::sync::atomic::AtomicBool = std::sync::atomic::Atomi
 fn outdated<T>(result: Result<T, ActionError>) -> Result<T, ActionError> {
     result.map_err(|e| match e {
         ActionError::AccessDenied => ActionError::ServiceOutdated,
+        e => e,
+    })
+}
+
+/// The service limited to sensors refused the operation, so it ran here:
+/// where Argus's own rights fall short, lifting the limit helps.
+fn restricted<T>(result: Result<T, ActionError>) -> Result<T, ActionError> {
+    result.map_err(|e| match e {
+        ActionError::AccessDenied => ActionError::ServiceRestricted,
         e => e,
     })
 }
@@ -1861,10 +1871,14 @@ mod tests {
             Ok(())
         ));
         assert!(ran);
-        // A denial is Argus's own, not one that an update of the service fixes.
+        // Lifting the limit is what helps, not an update of the service.
         assert!(matches!(
             settle(Routed::Restricted, done, denied),
-            Err(ActionError::AccessDenied)
+            Err(ActionError::ServiceRestricted)
+        ));
+        assert!(matches!(
+            settle(Routed::Restricted, done, || Err(ActionError::NotFound)),
+            Err(ActionError::NotFound)
         ));
     }
 

@@ -45,6 +45,7 @@
       "notFound": "Service {name} was not found.",
       "refused": "Service {name} cannot be deleted.",
       "serviceOutdated": "Access denied: service {name} could not be deleted. The privileged service version is incompatible; update the service and try again.",
+      "serviceRestricted": "Access denied: service {name} could not be deleted. The privileged service is limited to sensors; lift the limit in Settings, or run Argus as administrator; protected services may still be out of reach.",
       "generic": "Could not delete service {name}: {error}",
       "accessDeniedPrivileged": "Windows denied the request to delete service “{name}”. Windows or security software may protect this service."
     }
@@ -73,6 +74,7 @@
     "notFound": "Service {name} wasn't found.",
     "refused": "Argus can't change service {name}.",
     "serviceOutdated": "Couldn't change service {name}: access denied. The privileged service version is incompatible; update the service and try again.",
+    "serviceRestricted": "Permission denied for service “{name}”. The privileged service is limited to sensors; lift the limit in Settings or run Argus as administrator.",
     "accessDeniedPrivileged": "Windows denied the change to service “{name}”. Windows or security software may protect this service."
   }
 }

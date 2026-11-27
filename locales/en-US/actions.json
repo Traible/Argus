@@ -39,6 +39,7 @@
     "critical": "{name} is a critical system process. Ending it would crash Windows, so the action was blocked.",
     "refused": "{name} can't be ended.",
     "serviceOutdated": "Couldn't end {name}: access denied. The privileged service version is incompatible; update the service and try again.",
+    "serviceRestricted": "Couldn't end {name}: access denied. The privileged service is limited to sensors; lift the limit in Settings, or run Argus as administrator. Protected processes may still not end.",
     "generic": "Couldn't end {name}: {error}",
     "criticalityUnknown": "Could not check whether {name} is a critical system process. Termination was blocked."
   },
@@ -60,6 +61,7 @@
       "accessDenied": "Access denied. Turn on the privileged service in Settings, or run Argus as administrator. Protected processes may still prevent changes to their I/O priority.",
       "refused": "The I/O priority of {name} can't be changed.",
       "serviceOutdated": "Access denied. The privileged service version is incompatible; update the service and try again.",
+      "serviceRestricted": "Access denied. The privileged service is limited to sensors; lift the limit in Settings, or run Argus as administrator. Protected processes may still prevent changes to their I/O priority.",
       "notFound": "{name} has already exited."
     },
     "partial": {
@@ -74,6 +76,7 @@
       "accessDenied": "Access denied. Turn on the privileged service in Settings, or run Argus as administrator; protected processes may still be out of reach.",
       "refused": "The memory priority of {name} can't be changed.",
       "serviceOutdated": "Access denied. The privileged service version is incompatible; update the service and try again.",
+      "serviceRestricted": "Access denied. The privileged service is limited to sensors; lift the limit in Settings, or run Argus as administrator; protected processes may still be out of reach.",
       "notFound": "{name} has already exited."
     },
     "partial": {
@@ -112,6 +115,7 @@
       "accessDenied": "Access denied. Turn on the privileged service in Settings, or run Argus as administrator; protected processes may still be out of reach.",
       "refused": "{name} can't be suspended or resumed.",
       "serviceOutdated": "Access denied. The privileged service version is incompatible; update the service and try again.",
+      "serviceRestricted": "Access denied. The privileged service is limited to sensors; lift the limit in Settings, or run Argus as administrator; protected processes may still be out of reach.",
       "critical": "{name} is a critical system process. Suspending it would make Windows stop responding, so the action was blocked.",
       "stillSuspended": "{name} may still be suspended: some threads couldn't be resumed, or their state couldn't be read. Try again."
     },

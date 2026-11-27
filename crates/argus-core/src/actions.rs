@@ -40,6 +40,10 @@ pub enum ActionError {
     /// service speaks another protocol and refused it: updating the service
     /// lets it act again. Only the host reports it; the service never sends it.
     ServiceOutdated,
+    /// Denied to Argus's own rights, which acted because the privileged
+    /// service is limited to sensors and did not run it: lifting the limit
+    /// lets it act. Only the host reports it; the service never sends it.
+    ServiceRestricted,
     /// Denied although Argus acted with administrator rights (elevated, or
     /// through the privileged service): the target guards itself, so advising
     /// those rights is no help. Only the host reports it, for service
@@ -73,6 +77,7 @@ impl ActionError {
             Self::CriticalityUnknown => "process criticality could not be checked".into(),
             Self::Refused => "operation refused by policy".into(),
             Self::ServiceOutdated => "privileged service protocol incompatible".into(),
+            Self::ServiceRestricted => "privileged service limited to sensors".into(),
             Self::AccessDeniedPrivileged => "access denied with administrator rights".into(),
             Self::StillSuspended => "threads remain suspended or unreadable after resume".into(),
             Self::Os(message) => crate::diagnostics::failure(message),
@@ -975,6 +980,10 @@ mod tests {
         assert_eq!(
             json(ActionError::ServiceOutdated),
             r#"{"kind":"serviceOutdated"}"#
+        );
+        assert_eq!(
+            json(ActionError::ServiceRestricted),
+            r#"{"kind":"serviceRestricted"}"#
         );
         assert_eq!(
             json(ActionError::AccessDeniedPrivileged),

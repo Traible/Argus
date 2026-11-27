@@ -45,6 +45,7 @@
       "notFound": "No se encontró el servicio {name}.",
       "refused": "No se puede eliminar el servicio {name}.",
       "serviceOutdated": "Acceso denegado: no se pudo eliminar el servicio {name}. La versión del servicio privilegiado no es compatible; actualice el servicio y vuelva a intentarlo.",
+      "serviceRestricted": "Acceso denegado: no se pudo eliminar el servicio {name}. El servicio privilegiado está limitado a los sensores; quite la limitación en Configuración o ejecute Argus como administrador; los servicios protegidos pueden seguir sin estar disponibles.",
       "generic": "No se pudo eliminar el servicio {name}: {error}",
       "accessDeniedPrivileged": "Windows ha rechazado la eliminación del servicio «{name}». Es posible que Windows o un programa de seguridad protejan este servicio."
     }
@@ -73,6 +74,7 @@
     "notFound": "No se encontró el servicio {name}.",
     "refused": "Argus no puede cambiar el servicio {name}.",
     "serviceOutdated": "No se pudo cambiar el servicio {name}: acceso denegado. La versión del servicio privilegiado no es compatible; actualiza el servicio e inténtalo de nuevo.",
+    "serviceRestricted": "Permisos insuficientes para modificar el servicio «{name}». El servicio privilegiado está limitado a los sensores; quita la limitación en Configuración o ejecuta Argus como administrador.",
     "accessDeniedPrivileged": "Windows ha rechazado el cambio en el servicio «{name}». Es posible que Windows o un programa de seguridad protejan este servicio."
   }
 }

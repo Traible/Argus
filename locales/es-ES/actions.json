@@ -44,6 +44,7 @@
     "critical": "{name} es un proceso crítico del sistema. Finalizarlo provocaría un fallo de Windows, por lo que se ha bloqueado la operación.",
     "refused": "{name} no se puede finalizar.",
     "serviceOutdated": "No se pudo finalizar {name}: acceso denegado. La versión del servicio privilegiado es incompatible. Actualice el servicio y vuelva a intentarlo.",
+    "serviceRestricted": "No se pudo finalizar {name}: acceso denegado. El servicio privilegiado está limitado a los sensores; quite la limitación en Configuración o ejecute Argus como administrador. Los procesos protegidos pueden seguir restringidos.",
     "generic": "No se pudo finalizar {name}: {error}",
     "criticalityUnknown": "No se pudo comprobar si {name} es un proceso crítico del sistema. Se bloqueó la finalización."
   },
@@ -66,6 +67,7 @@
       "accessDenied": "Acceso denegado. Active el servicio privilegiado en Configuración o ejecute Argus como administrador. Es posible que aun así no se pueda cambiar la prioridad de I/O de los procesos protegidos.",
       "refused": "La prioridad de I/O de {name} no se puede cambiar.",
       "serviceOutdated": "Acceso denegado. La versión del servicio privilegiado no es compatible; actualiza el servicio y vuelve a intentarlo.",
+      "serviceRestricted": "Acceso denegado. El servicio privilegiado está limitado a los sensores; quite la limitación en Configuración o ejecute Argus como administrador. Es posible que aun así no se pueda cambiar la prioridad de I/O de los procesos protegidos.",
       "notFound": "{name} ya ha finalizado."
     },
     "partial": {
@@ -81,6 +83,7 @@
       "accessDenied": "Acceso denegado. Active el servicio privilegiado en Configuración o ejecute Argus como administrador; los procesos protegidos pueden seguir sin estar disponibles.",
       "refused": "La prioridad de memoria de {name} no se puede cambiar.",
       "serviceOutdated": "Acceso denegado. La versión del servicio privilegiado no es compatible; actualiza el servicio y vuelve a intentarlo.",
+      "serviceRestricted": "Acceso denegado. El servicio privilegiado está limitado a los sensores; quite la limitación en Configuración o ejecute Argus como administrador; los procesos protegidos pueden seguir sin estar disponibles.",
       "notFound": "{name} ya ha finalizado."
     },
     "partial": {
@@ -123,6 +126,7 @@
       "accessDenied": "Acceso denegado. Active el servicio privilegiado en Configuración o ejecute Argus como administrador; los procesos protegidos pueden seguir sin estar disponibles.",
       "refused": "{name} no se puede suspender ni reanudar.",
       "serviceOutdated": "Acceso denegado. La versión del servicio privilegiado no es compatible; actualiza el servicio y vuelve a intentarlo.",
+      "serviceRestricted": "Acceso denegado. El servicio privilegiado está limitado a los sensores; quite la limitación en Configuración o ejecute Argus como administrador; los procesos protegidos pueden seguir sin estar disponibles.",
       "critical": "{name} es un proceso crítico del sistema. Suspenderlo haría que Windows dejara de responder, por lo que se ha bloqueado la operación.",
       "stillSuspended": "Es posible que {name} siga suspendido: no se pudieron reanudar algunos subprocesos o leer su estado. Inténtelo de nuevo."
     },
